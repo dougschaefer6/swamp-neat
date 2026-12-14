@@ -1,0 +1,22 @@
+manifestVersion: 1
+name: "@dougschaefer/neat"
+version: "2026.12.14.2"
+description: "Wrap the Neat Pulse REST API to read Teams-Room device sensor data and enumerate the org's rooms and devices. Provides people count, temperature, humidity, CO2/air quality, occupancy, and privacy-shutter state from Neat Sense-capable devices (Neat Bar, Neat Bar Pro, Neat Board), with explicit availability and staleness so a missing reading is never mistaken for an empty room. Also reads Neat OS firmware posture per device and org-wide, Pulse audit logs, and device activity logs. Read-only. Requires Neat Pulse Plus or Pro plan. Credentials: api-token + org-id from the neat vault."
+license: MIT
+repository: https://github.com/dougschaefer6/swamp-neat
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+labels:
+  - neat
+  - av
+  - sensors
+  - people-count
+  - occupancy
+  - air-quality
+  - presence
+  - teams-room
+  - rest
+  - meeting-room
+models:
+  - neat/neat.ts
