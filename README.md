@@ -1,35 +1,43 @@
 # @dougschaefer/neat
 
-Swamp extension model wrapping the
+A swamp extension model that wraps the
 [Neat Pulse REST API](https://api.pulse.neat.no/v1/) to read Teams-Room device
 sensor data and enumerate the org's rooms and devices.
 
 ## What it does
 
-- **listRooms** — enumerate all rooms in the Neat Pulse org (ids, names,
+The model is read-only against Pulse. Its eleven methods fall into three groups:
+room and device inventory, sensor readings (per device, per room, or the whole
+org in one call), and firmware posture and logs.
+
+- **listRooms**: enumerate all rooms in the Neat Pulse org (ids, names,
   locations)
-- **getRoom** — full room details including enrolled devices and latest
+- **getRoom**: full room details including enrolled devices and latest
   aggregated sensor reading
-- **listDevices** — enumerate all Neat devices (endpoints) with serial, model,
+- **listDevices**: enumerate all Neat devices (endpoints) with serial, model,
   room, connection status
-- **getDevice** — full device details including firmware, network config,
+- **getDevice**: full device details including firmware, network config,
   primary mode
-- **getDeviceSensorReadings** — most recent sensor snapshot for one device:
+- **getDeviceSensorReadings**: most recent sensor snapshot for one device:
   people count, temperature (°C), humidity (%), CO2 (ppm), TVOC, ambient noise
   (dB), occupancy, shutter state
-- **getRoomSensorReadings** — aggregated room-level sensor snapshot (combined
-  from all enrolled devices) — preferred for room-presence decisions
-- **getBulkSensorSnapshot** — all device sensor readings in a single call
+- **getRoomSensorReadings**: aggregated room-level sensor snapshot (combined
+  from all enrolled devices), and the preferred signal for room-presence
+  decisions
+- **getBulkSensorSnapshot**: all device sensor readings in a single call
   (org-wide occupancy dashboard)
-- **getDeviceFirmware** — current and latest available Neat OS version for one
+- **getDeviceFirmware**: current and latest available Neat OS version for one
   device
-- **listFirmwareUpdates** — org-wide Neat OS version posture, flagging devices
+- **listFirmwareUpdates**: org-wide Neat OS version posture, flagging devices
   behind the latest release
-- **listAuditLogs** — Pulse audit log entries for a time window
-- **listDeviceLogs** — device activity logs for a time window, optionally for
+- **listAuditLogs**: Pulse audit log entries for a time window
+- **listDeviceLogs**: device activity logs for a time window, optionally for
   specific devices
 
 ## Prerequisites
+
+API access is a paid Pulse feature, and the model needs two values from the
+Pulse portal before it can make its first call:
 
 - Neat Pulse Plus or Pro plan (API access not available on Free)
 - API token generated in Neat Pulse Settings → Integrations → API Keys
@@ -38,6 +46,9 @@ sensor data and enumerate the org's rooms and devices.
 
 ## Vault setup
 
+Both values belong in a vault rather than in the model definition, so create one
+and store the token and org ID in it:
+
 ```sh
 swamp vault create local_encryption neat
 swamp vault put neat api-token   # prompts for the value
@@ -45,6 +56,8 @@ swamp vault put neat org-id      # prompts for the value
 ```
 
 ## Instance setup
+
+The instance reads both global arguments from the vault by expression:
 
 ```sh
 swamp model create @dougschaefer/neat neat-pulse \
@@ -165,7 +178,10 @@ Recheck any workflow or CEL expression that consumes this model's output:
 
 ## API gotchas
 
-- The org ID is not discoverable from the API token — it must come from the
+Pulse has a handful of behaviors that are easy to misread from the outside, and
+the model accounts for each of them as follows.
+
+- The org ID is not discoverable from the API token, so it must come from the
   portal URL.
 - Sensor endpoints return HTTP 404 if a device has never reported sensor data. I
   write that as `available: false`, not as an error.
